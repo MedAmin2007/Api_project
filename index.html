@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pokémon Team Battle</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-page="home">
+  <main class="container home">
+    <h1 class="logo">Pokémon Team Battle</h1>
+    <p class="subtitle">Three teams. Five Pokémon each. One survivor.</p>
+
+    <section class="panel rules">
+      <h2>How to play</h2>
+      <ol>
+        <li>Each of the 3 players names a team and adds 5 Pokémon by typing their names.</li>
+        <li>Players take turns. On your turn you can <strong>Attack</strong> another team, <strong>Defend</strong>, or <strong>Switch</strong> Pokémon.</li>
+        <li>Damage is the attacker's Attack minus half of the defender's Defense. Defend halves the next hit you take.</li>
+        <li>A team is out when all its Pokémon have fainted. The last team standing wins.</li>
+      </ol>
+    </section>
+
+    <a class="btn btn-primary btn-big" href="{{ url_for('teams') }}">Build your teams</a>
+  </main>
+</body>
+</html>

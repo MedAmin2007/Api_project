@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Build your teams - Pokémon Team Battle</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-page="teams">
+  <main class="container">
+    <header class="topbar">
+      <a class="topbar-title" href="{{ url_for('index') }}">Pokémon Team Battle</a>
+      <button id="reset-button" class="btn btn-small">Reset game</button>
+    </header>
+
+    <h1>Build your teams</h1>
+    <p class="hint">Each team needs a name and exactly 5 Pokémon. Type English names like pikachu, charizard or mr-mime.</p>
+
+    <!-- Messages (errors and confirmations) appear here -->
+    <div id="message" class="message"></div>
+
+    <!-- game.js fills this with the 3 team panels and their Pokémon cards -->
+    <div id="teams-container"></div>
+
+    <div class="start-area">
+      <button id="start-battle-button" class="btn btn-primary btn-big" disabled>Start battle</button>
+      <p id="ready-hint" class="hint"></p>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/game.js') }}"></script>
+</body>
+</html>

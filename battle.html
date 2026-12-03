@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Battle - Pokémon Team Battle</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-page="battle">
+  <main class="container">
+    <header class="topbar">
+      <a class="topbar-title" href="{{ url_for('index') }}">Pokémon Team Battle</a>
+      <button id="reset-button" class="btn btn-small">New game</button>
+    </header>
+
+    <!-- Whose turn is it? -->
+    <div id="turn-banner" class="turn-banner"></div>
+    <div id="message" class="message"></div>
+
+    <!-- The 3 teams -->
+    <div id="battle-grid" class="battle-grid"></div>
+
+    <div class="bottom-grid">
+      <section id="actions" class="panel"></section>
+      <section class="panel">
+        <h2>Battle log</h2>
+        <div id="log" class="log"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Winner announcement (hidden until someone wins) -->
+  <div id="winner-overlay" class="overlay hidden">
+    <div class="overlay-box">
+      <h2 id="winner-title"></h2>
+      <p>The other teams have no Pokémon left.</p>
+      <div class="overlay-buttons">
+        <button id="play-again-button" class="btn btn-primary">Play again</button>
+        <button id="close-overlay-button" class="btn">See the final board</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/game.js') }}"></script>
+</body>
+</html>

@@ -1,147 +1,95 @@
+from flask import Flask, jsonify, redirect, render_template, request, url_for
 
-from flask import Flask, jsonify, request
-import sqlite3
+import game
+import pokemon_api
 
 app = Flask(__name__)
 
-DATABASE = "blackcode.db"
+game.reset_game()
 
 
-# Database connection
-def get_db_connection():
-    conn = sqlite3.connect(DATABASE)
-    conn.row_factory = sqlite3.Row
-    return conn
+def json_result(ok, message):
+    answer = {"ok": ok, "message": message, "state": game.get_state()}
+    status_code = 200 if ok else 400
+    return jsonify(answer), status_code
 
 
-# Create database table
-def init_db():
-    conn = get_db_connection()
-
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT NOT NULL UNIQUE
-        )
-    """)
-
-    conn.commit()
-    conn.close()
-
-# Home
-@app.route("/")
-def home():
-    return jsonify({
-        "message": "Black Code API is running"
-    }), 200
-
-
-# Get all users
-@app.route("/api/users", methods=["GET"])
-def get_users():
-
-    conn = get_db_connection()
-
-    users = conn.execute(
-        "SELECT * FROM users"
-    ).fetchall()
-
-    conn.close()
-    
-    return jsonify({
-        "users": [dict(user) for user in users]
-    }), 200
-@app.route("/api/users", methods=["POST"])
-def create_user():
-    if not request.is_json:
-        return jsonify({
-            "error": "JSON required"
-        }), 415
+def get_json_data():
     data = request.get_json(silent=True)
-
-    if not isinstance(data, dict):
-        return jsonify({
-            "error": "Invalid JSON"
-        }), 400
-
-    username = data.get("username")
-
-    if not isinstance(username, str) or not username.strip():
-        return jsonify({
-            "error": "Username is required"
-        }), 400
-
-    username = username.strip()
-
-    if len(username) > 20:
-        return jsonify({
-            "error": "Username too long"
-        }), 400
-
-    conn = get_db_connection()
-
-    try:
-        cursor = conn.execute(
-            "INSERT INTO users (username) VALUES (?)",
-            (username,)
-        )
-
-        conn.commit()
-
-        new_user = {
-            "id": cursor.lastrowid,
-            "username": username
-        }
-
-        return jsonify({
-            "message": "User created",
-            "user": new_user
-        }), 201
-
-    except sqlite3.IntegrityError:
-        return jsonify({
-            "error": "Username already exists"
-        }), 409
-
-    finally:
-        conn.close()
+    if isinstance(data, dict):
+        return data
+    return {}
 
 
-# Get user by ID
-@app.route("/api/users/<int:user_id>", methods=["GET"])
-def get_user(user_id):
-
-    conn = get_db_connection()
-
-    user = conn.execute(
-        "SELECT * FROM users WHERE id = ?",
-        (user_id,)
-    ).fetchone()
-
-    conn.close()
-
-    if user is None:
-        return jsonify({
-            "error": "User not found"
-        }), 404
-
-    return jsonify(dict(user)), 200
+@app.route("/")
+def index():
+    return render_template("index.html")
 
 
-# Health check
-@app.route("/api/health")
-def health():
-    return jsonify({
-        "status": "online"
-    }), 200
+@app.route("/teams")
+def teams():
+    return render_template("teams.html")
+
+
+@app.route("/battle")
+def battle():
+    if game.game["battle"] is None:
+        return redirect(url_for("teams"))
+    return render_template("battle.html")
+
+
+@app.route("/api/state")
+def api_state():
+    return json_result(True, "")
+
+
+@app.route("/api/team/<int:team_index>/name", methods=["POST"])
+def api_set_team_name(team_index):
+    data = get_json_data()
+    ok, message = game.set_team_name(team_index, data.get("name"))
+    return json_result(ok, message)
+
+
+@app.route("/api/team/<int:team_index>/pokemon", methods=["POST"])
+def api_add_pokemon(team_index):
+    data = get_json_data()
+
+    error = game.check_can_add_pokemon(team_index)
+    if error:
+        return json_result(False, error)
+
+    pokemon, error = pokemon_api.get_pokemon(data.get("name"))
+    if error:
+        return json_result(False, error)
+
+    ok, message = game.add_pokemon(team_index, pokemon)
+    return json_result(ok, message)
+
+
+@app.route("/api/team/<int:team_index>/pokemon/<int:pokemon_index>", methods=["DELETE"])
+def api_remove_pokemon(team_index, pokemon_index):
+    ok, message = game.remove_pokemon(team_index, pokemon_index)
+    return json_result(ok, message)
+
+
+@app.route("/api/battle/start", methods=["POST"])
+def api_start_battle():
+    ok, message = game.start_battle()
+    return json_result(ok, message)
+
+
+@app.route("/api/battle/action", methods=["POST"])
+def api_battle_action():
+    data = get_json_data()
+    ok, message = game.take_turn(data.get("action"), data.get("target"), data.get("pokemon_index"))
+    return json_result(ok, message)
+
+
+@app.route("/api/reset", methods=["POST"])
+def api_reset():
+    game.reset_game()
+    return json_result(True, "New game ready. Create your teams!")
 
 
 if __name__ == "__main__":
-    init_db()
-
-    app.run(
-        host="127.0.0.1",
-        port=8080,
-        debug=True
-    )
-
+    app.run(debug=True)
